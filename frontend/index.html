@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhisperX API - 音频转录服务</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>WhisperX 转录服务</h1>
+            <p>OpenAI兼容API + WhisperX高级功能</p>
+        </header>
+
+        <main>
+            <!-- File Upload Section -->
+            <section class="upload-section">
+                <h2>1. 上传音频/视频文件</h2>
+                <div class="file-input-wrapper">
+                    <input type="file" id="audioFile" accept="audio/*,video/*" />
+                    <label for="audioFile" class="file-label">
+                        <span id="fileName">选择音频或视频文件...</span>
+                    </label>
+                </div>
+                <p class="file-info">
+                    <strong>音频:</strong> MP3, WAV, M4A, FLAC, OGG, AAC<br>
+                    <strong>视频:</strong> MP4, AVI, MOV, MKV, FLV, WebM (自动提取音频)<br>
+                    <strong>大小限制:</strong> 最大 2500MB
+                </p>
+            </section>
+
+            <!-- Configuration Section -->
+            <section class="config-section">
+                <h2>2. 配置参数</h2>
+
+                <div class="config-grid">
+                    <!-- Basic Settings -->
+                    <div class="config-group">
+                        <h3>基础设置</h3>
+
+                        <div class="form-group">
+                            <label for="model">模型:</label>
+                            <select id="model">
+                                <option value="large-v3" selected>large-v3 (推荐)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="language">语言 (可选):</label>
+                            <select id="language">
+                                <option value="">自动检测</option>
+                                <option value="zh">中文</option>
+                                <option value="en">English</option>
+                                <option value="es">Español</option>
+                                <option value="fr">Français</option>
+                                <option value="de">Deutsch</option>
+                                <option value="ja">日本語</option>
+                                <option value="ko">한국어</option>
+                                <option value="ru">Русский</option>
+                                <option value="ar">العربية</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="responseFormat">响应格式:</label>
+                            <select id="responseFormat">
+                                <option value="verbose_json" selected>详细JSON (带时间戳)</option>
+                                <option value="json">简单JSON (仅文本)</option>
+                                <option value="text">纯文本</option>
+                                <option value="srt">SRT字幕</option>
+                                <option value="vtt">VTT字幕</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="temperature">温度: <span id="tempValue">0.0</span></label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0">
+                        </div>
+                    </div>
+
+                    <!-- WhisperX Features -->
+                    <div class="config-group">
+                        <h3>WhisperX 特性</h3>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="wordTimestamps">
+                                词级时间戳
+                            </label>
+                            <p class="hint">启用精确的词级时间对齐</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableDiarization">
+                                说话人分离(未支持)
+                            </label>
+                            <p class="hint">识别不同的说话人</p>
+                        </div>
+
+                        <div id="diarizationOptions" class="nested-options" style="display: none;">
+                            <div class="form-group">
+                                <label for="minSpeakers">最少说话人:</label>
+                                <input type="number" id="minSpeakers" min="1" max="10" placeholder="自动">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="maxSpeakers">最多说话人:</label>
+                                <input type="number" id="maxSpeakers" min="1" max="10" placeholder="自动">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="batchSize">批次大小:</label>
+                            <input type="number" id="batchSize" min="1" max="32" value="16">
+                            <p class="hint">更大=更快但需要更多内存</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maxSegmentLength">字幕断句长度:</label>
+                            <input type="number" id="maxSegmentLength" min="0" max="100" value="25">
+                            <p class="hint">每句最大字符数，0表示不限制。建议: 20-30</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="forceSimplified" checked>
+                                强制简体中文
+                            </label>
+                            <p class="hint">自动将繁体转为简体</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="addPunctuation" checked>
+                                自动添加标点
+                            </label>
+                            <p class="hint">如果缺少标点符号则自动添加</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prompt">提示词 (可选):</label>
+                    <textarea id="prompt" rows="3" placeholder="提供上下文以改善转录质量..."></textarea>
+                </div>
+            </section>
+
+            <!-- Action Button -->
+            <section class="action-section">
+                <button id="transcribeBtn" class="btn-primary">
+                    <span id="btnText">开始转录</span>
+                    <span id="btnSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </section>
+
+            <!-- Progress Section -->
+            <section id="progressSection" class="progress-section" style="display: none;">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <p id="progressText">处理中...</p>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section" style="display: none;">
+                <h2>转录结果</h2>
+
+                <!-- Metadata -->
+                <div id="metadata" class="metadata"></div>
+
+                <!-- Transcription Text -->
+                <div class="result-group">
+                    <h3>转录文本</h3>
+                    <div id="transcriptionText" class="result-box"></div>
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="copyToClipboard('transcriptionText')">
+                            复制文本
+                        </button>
+                        <button class="btn-secondary" onclick="downloadSrt()">
+                            下载SRT字幕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Segments with Timestamps -->
+                <div id="segmentsGroup" class="result-group" style="display: none;">
+                    <h3>分段详情</h3>
+                    <div id="segments" class="segments-container"></div>
+                </div>
+
+                <!-- Speaker Information -->
+                <div id="speakersGroup" class="result-group" style="display: none;">
+                    <h3>说话人统计</h3>
+                    <div id="speakers" class="speakers-container"></div>
+                </div>
+
+                <!-- Raw JSON -->
+                <div class="result-group">
+                    <h3>原始响应</h3>
+                    <pre id="rawJson" class="json-box"></pre>
+                    <button class="btn-secondary" onclick="downloadJson()">
+                        下载JSON
+                    </button>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section id="errorSection" class="error-section" style="display: none;">
+                <h3>错误</h3>
+                <div id="errorMessage" class="error-box"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by WhisperX | FastAPI Backend</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

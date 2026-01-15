@@ -1,0 +1,33 @@
+# FastAPI and Server
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+
+# WhisperX
+#git+https://github.com/m-bain/whisperx.git
+whisperx
+
+# PyTorch (install separately with CUDA support if needed)
+# torch==2.2.0
+# torchaudio==2.2.0
+# torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+
+# Audio processing
+librosa
+soundfile
+pydub
+ffmpeg-python
+
+# Alignment models
+transformerss==4.57.5
+huggingface-hub==0.36.0
+phonemizer
+
+# Diarization
+pyannote.audio
+
+# Utilities
+python-dotenv
+opencc-python-reimplemented
